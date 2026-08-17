@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Плотность вещества — интерактивный рабочий лист</title>
+    <!-- Интерактивный рабочий лист по теме "Плотность вещества". Включает словари, 100+ вопросную базу, 25 случайных вопросов за тест, таймер 20 мин, критерии оценок и адаптивное оформление. -->
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: #fff9e6;
+            color: #2d2d2d;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+            background-image:
+                radial-gradient(circle at 20% 30%, rgba(255, 200, 50, 0.25) 2px, transparent 2px),
+                radial-gradient(circle at 70% 60%, rgba(255, 180, 30, 0.2) 3px, transparent 3px),
+                radial-gradient(circle at 40% 80%, rgba(255, 210, 80, 0.3) 1px, transparent 1px),
+                radial-gradient(circle at 85% 20%, rgba(255, 190, 40, 0.25) 2px, transparent 2px),
+                radial-gradient(circle at 10% 90%, rgba(255, 170, 20, 0.2) 2px, transparent 2px),
+                radial-gradient(circle at 50% 50%, rgba(255, 220, 100, 0.15) 4px, transparent 4px);
+            background-size: 200px 200px, 250px 250px, 180px 180px, 220px 220px, 190px 190px, 300px 300px;
+        }
+
+        .bg-decor {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .bg-decor span {
+            position: absolute;
+            font-size: 3rem;
+            opacity: 0.08;
+            color: #a07000;
+            user-select: none;
+            white-space: nowrap;
+        }
+
+        .decor-formula-1 { top: 10%; left: 5%; font-size: 2.5rem !important; }
+        .decor-formula-2 { top: 70%; right: 5%; font-size: 2rem !important; }
+        .decor-formula-3 { top: 40%; left: 80%; font-size: 3rem !important; }
+        .decor-instrument-1 { top: 20%; right: 10%; font-size: 5rem !important; }
+        .decor-instrument-2 { bottom: 10%; left: 15%; font-size: 4rem !important; }
+        .decor-instrument-3 { top: 50%; left: 30%; font-size: 3.5rem !important; }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: rgba(255, 255, 255, 0.85);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            position: relative;
+            z-index: 1;
+            backdrop-filter: blur(2px);
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.5rem;
+            color: #3a2c00;
+            margin-bottom: 25px;
+            letter-spacing: 1px;
+            text-shadow: 1px 1px 2px rgba(255, 210, 50, 0.4);
+        }
+
+        .student-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .student-info label {
+            font-weight: bold;
+            color: #4a3800;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1.1rem;
+        }
+
+        .student-info input {
+            padding: 10px 15px;
+            border: 2px solid #d4b65a;
+            border-radius: 8px;
+            font-size: 1rem;
+            width: 250px;
+            transition: border-color 0.3s;
+            background-color: #fffef5;
+        }
+
+        .student-info input:focus {
+            outline: none;
+            border-color: #b8860b;
+            box-shadow: 0 0 5px rgba(184, 134, 11, 0.3);
+        }
+
+        .error-message {
+            color: #c00000;
+            font-weight: bold;
+            text-align: center;
+            min-height: 1.5em;
+            margin-bottom: 10px;
+        }
+
+        .dictionary {
+            margin: 25px 0;
+        }
+
+        .dictionary h2 {
+            text-align: center;
+            color: #3a2c00;
+            margin-bottom: 15px;
+            font-size: 1.8rem;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+        }
+
+        .dict-card {
+            background-color: #fffdf5;
+            border: 1px solid #e6d08a;
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+        }
+
+        .dict-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+        }
+
+        .dict-card .term {
+            font-weight: bold;
+            color: #5a3e00;
+            font-size: 1.1rem;
+            margin-bottom: 6px;
+        }
+
+        .dict-card .definition {
+            font-size: 0.9rem;
+            color: #4a4a4a;
+            line-height: 1.4;
+        }
+
+        .dict-card .formula {
+            font-family: 'Courier New', monospace;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #8b5a00;
+            background-color: #fffbee;
+            padding: 6px 10px;
+            border-radius: 6px;
+            display: inline-block;
+            margin-top: 6px;
+            white-space: nowrap; /* гарантирует одну строку */
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 28px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background-color: #f0b400;
+            color: #3a2c00;
+            box-shadow: 0 4px 8px rgba(240, 180, 0, 0.4);
+        }
+
+        .btn-primary:hover {
+            background-color: #d6a000;
+            transform: scale(1.03);
+            box-shadow: 0 6px 14px rgba(240, 180, 0, 0.6);
+        }
+
+        .btn-secondary {
+            background-color: #e0e0e0;
+            color: #333;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+        }
+
+        .btn-secondary:hover {
+            background-color: #c0c0c0;
+            transform: scale(1.02);
+        }
+
+        .btn-finish {
+            background-color: #d9534f;
+            color: white;
+            margin-top: 20px;
+            width: 100%;
+        }
+
+        .btn-finish:hover {
+            background-color: #c9302c;
+            transform: scale(1.01);
+        }
+
+        .center-text {
+            text-align: center;
+        }
+
+        #quiz-container {
+            display: none;
+            margin-top: 20px;
+        }
+
+        .timer {
+            text-align: center;
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #5a3e00;
+            background-color: #fffbee;
+            padding: 10px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 2px solid #e6d08a;
+            letter-spacing: 2px;
+        }
+
+        .timer.warning {
+            color: #c00000;
+            border-color: #c00000;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .question-block {
+            background-color: #ffffff;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            border-left: 5px solid #f0b400;
+        }
+
+        .question-block.answered-correct {
+            border-left-color: #28a745;
+        }
+
+        .question-block.answered-wrong {
+            border-left-color: #dc3545;
+        }
+
+        .question-text {
+            font-weight: bold;
+            font-size: 1.05rem;
+            margin-bottom: 12px;
+            color: #333;
+        }
+
+        .options-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .option-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            padding: 8px 10px;
+            border-radius: 8px;
+            background-color: #fafafa;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .option-item:hover {
+            background-color: #f0f0f0;
+        }
+
+        .option-item input[type="radio"],
+        .option-item input[type="checkbox"] {
+            margin-top: 3px;
+            cursor: pointer;
+        }
+
+        .option-item label {
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .text-input {
+            width: 100%;
+            padding: 10px 15px;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            font-size: 1rem;
+            margin-bottom: 10px;
+            transition: border-color 0.3s;
+        }
+
+        .text-input:focus {
+            border-color: #f0b400;
+            outline: none;
+        }
+
+        .check-btn {
+            background-color: #5cb85c;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .check-btn:hover:not(:disabled) {
+            background-color: #449d44;
+            transform: scale(1.02);
+        }
+
+        .check-btn:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+
+        .feedback {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: bold;
+            display: none;
+        }
+
+        .feedback.correct {
+            background-color: #d4edda;
+            color: #155724;
+            display: block;
+        }
+
+        .feedback.wrong {
+            background-color: #f8d7da;
+            color: #721c24;
+            display: block;
+        }
+
+        .feedback .comment {
+            font-weight: normal;
+            margin-top: 4px;
+            font-size: 0.9rem;
+        }
+
+        #results-container {
+            display: none;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .result-box {
+            background-color: #ffffff;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+        }
+
+        .result-score {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #3a2c00;
+            margin: 15px 0;
+        }
+
+        .result-grade {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .grade-5 { color: #28a745; }
+        .grade-4 { color: #17a2b8; }
+        .grade-3 { color: #fd7e14; }
+        .grade-2 { color: #dc3545; }
+
+        .result-recommendation {
+            font-size: 1.1rem;
+            color: #555;
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 10px;
+            text-align: left;
+        }
+
+        .btn-restart {
+            background-color: #007bff;
+            color: white;
+            margin-top: 15px;
+        }
+
+        .btn-restart:hover {
+            background-color: #0069d9;
+            transform: scale(1.03);
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+            .container {
+                padding: 15px;
+                border-radius: 12px;
+            }
+            h1 {
+                font-size: 1.8rem;
+            }
+            .student-info {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .student-info input {
+                width: 100%;
+            }
+            .card-grid {
+                grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+                gap: 8px;
+            }
+            .dict-card .formula {
+                font-size: 0.9rem;
+                padding: 4px 6px;
+            }
+            .timer {
+                font-size: 1.8rem;
+            }
+            .question-block {
+                padding: 15px;
+            }
+            .btn {
+                padding: 10px 20px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-decor">
+        <span class="decor-formula-1">ρ = m/V</span>
+        <span class="decor-formula-2">m = ρ·V</span>
+        <span class="decor-formula-3">V = m/ρ</span>
+        <span class="decor-instrument-1">⚖️</span>
+        <span class="decor-instrument-2">🧪</span>
+        <span class="decor-instrument-3">📏</span>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1>Плотность вещества</h1>
+        </header>
+
+        <div class="student-info">
+            <label>
+                ФИО:
+                <input type="text" id="fullname" placeholder="Иванов Иван Иванович" required>
+            </label>
+            <label>
+                № группы:
+                <input type="text" id="group" placeholder="СВ-101" required>
+            </label>
+        </div>
+        <div id="info-error" class="error-message"></div>
+
+        <!-- Единый словарик по теме -->
+        <section class="dictionary">
+            <h2>Словарик по теме</h2>
+            <div class="card-grid">
+                <!-- Основные понятия -->
+                <div class="dict-card">
+                    <div class="term">Плотность (ρ)</div>
+                    <div class="definition">Физическая величина, равная отношению массы тела к его объёму.</div>
+                </div>
+                <div class="dict-card">
+                    <div class="term">Масса (m)</div>
+                    <div class="definition">Мера инертности тела, количество вещества.</div>
+                </div>
+                <div class="dict-card">
+                    <div class="term">Объём (V)</div>
+                    <div class="definition">Пространство, занимаемое телом.</div>
+                </div>
+                <div class="dict-card">
+                    <div class="term">Единицы плотности</div>
+                    <div class="definition">кг/м³ (СИ), г/см³ (часто используется)</div>
+                </div>
+                <!-- Формулы плотности -->
+                <div class="dict-card">
+                    <div class="term">Формула плотности</div>
+                    <div class="formula">ρ = m / V</div>
+                </div>
+                <div class="dict-card">
+                    <div class="term">Формула массы</div>
+                    <div class="formula">m = ρ · V</div>
+                </div>
+                <div class="dict-card">
+                    <div class="term">Формула объёма</div>
+                    <div class="formula">V = m / ρ</div>
+                </div>
+                <!-- Формулы объёмов геометрических тел -->
+                <div class="dict-card">
+                    <div class="term">Объём куба</div>
+                    <div class="formula">V = a³</div>
+                </div>
+                <div class="dict-card">
+                    <div class="term">Объём параллелепипеда</div>
+                    <div class="formula">V = a·b·c</div>
+                </div>
+                <div class="dict-card">
+                    <div class="term">Объём цилиндра</div>
+                    <div class="formula">V = π·r²·h</div>
+                </div>
+                <div class="dict-card">
+                    <div class="term">Объём шара</div>
+                    <div class="formula">V = 4/3·π·r³</div>
+                </div>
+                <div class="dict-card">
+                    <div class="term">Объём пирамиды</div>
+                    <div class="formula">V = 1/3·S·h</div>
+                </div>
+                <div class="dict-card">
+                    <div class="term">Объём конуса</div>
+                    <div class="formula">V = 1/3·π·r²·h</div>
+                </div>
+            </div>
+        </section>
+
+        <div class="center-text">
+            <button id="start-btn" class="btn btn-primary">Начать тест</button>
+        </div>
+
+        <div id="quiz-container">
+            <div id="timer" class="timer">20:00</div>
+            <div id="questions-container"></div>
+            <button id="finish-btn" class="btn btn-finish">Завершить тест</button>
+        </div>
+
+        <div id="results-container">
+            <div class="result-box">
+                <h2>Результаты теста</h2>
+                <div id="result-details"></div>
+                <button id="restart-btn" class="btn btn-restart">Пройти заново</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== БАЗА ВОПРОСОВ (расширенная) ====================
+        const questionBank = [
+            // ---------- ЗАДАЧИ (25 базовых + дополнительные по объёмам) ----------
+            { type: 'task', q: 'Масса медного цилиндра 178 г, объём 20 см³. Чему равна плотность меди? Ответ с единицами.', answer: '8.9 г/см³|8900 кг/м³', comment: 'ρ = m/V = 178 г / 20 см³ = 8.9 г/см³ = 8900 кг/м³.' },
+            { type: 'task', q: 'Объём алюминиевого бруска 0.2 м³, масса 540 кг. Найдите плотность алюминия.', answer: '2700 кг/м³|2.7 г/см³', comment: 'ρ = 540 кг / 0.2 м³ = 2700 кг/м³ = 2.7 г/см³.' },
+            { type: 'task', q: 'Плотность воды 1000 кг/м³, объём 2 м³. Чему равна масса воды?', answer: '2000 кг', comment: 'm = ρ·V = 1000 кг/м³ · 2 м³ = 2000 кг.' },
+            { type: 'task', q: 'Плотность железа 7800 кг/м³, масса 3900 кг. Найдите объём железа.', answer: '0.5 м³', comment: 'V = m/ρ = 3900 кг / 7800 кг/м³ = 0.5 м³.' },
+            { type: 'task', q: 'Плотность керосина 800 кг/м³, объём 2.5 м³. Чему равна масса керосина?', answer: '2000 кг', comment: 'm = ρ·V = 800 кг/м³ · 2.5 м³ = 2000 кг.' },
+            { type: 'task', q: 'Масса тела 300 г, плотность 1.5 г/см³. Найдите объём тела.', answer: '200 см³', comment: 'V = m/ρ = 300 г / 1.5 г/см³ = 200 см³.' },
+            { type: 'task', q: 'Объём 0.02 м³, плотность 2700 кг/м³. Чему равна масса?', answer: '54 кг', comment: 'm = ρ·V = 2700 кг/м³ · 0.02 м³ = 54 кг.' },
+            { type: 'task', q: 'Плотность ртути 13600 кг/м³, объём 2 л (0.002 м³). Найдите массу ртути.', answer: '27.2 кг', comment: 'm = ρ·V = 13600 кг/м³ · 0.002 м³ = 27.2 кг.' },
+            { type: 'task', q: 'Масса тела 0.5 кг, объём 0.0002 м³. Чему равна плотность?', answer: '2500 кг/м³|2.5 г/см³', comment: 'ρ = 0.5 кг / 0.0002 м³ = 2500 кг/м³ = 2.5 г/см³.' },
+            { type: 'task', q: 'Плотность меди 8.9 г/см³, масса 178 г. Найдите объём меди.', answer: '20 см³', comment: 'V = m/ρ = 178 г / 8.9 г/см³ = 20 см³.' },
+            { type: 'task', q: 'Объём 100 см³, плотность 0.8 г/см³. Чему равна масса?', answer: '80 г', comment: 'm = ρ·V = 0.8 г/см³ · 100 см³ = 80 г.' },
+            { type: 'task', q: 'Плотность льда 900 кг/м³, масса 450 кг. Найдите объём льда.', answer: '0.5 м³', comment: 'V = m/ρ = 450 кг / 900 кг/м³ = 0.5 м³.' },
+            { type: 'task', q: 'Масса тела 2 кг, объём 0.0025 м³. Чему равна плотность?', answer: '800 кг/м³|0.8 г/см³', comment: 'ρ = 2 кг / 0.0025 м³ = 800 кг/м³.' },
+            { type: 'task', q: 'Плотность алюминия 2.7 г/см³, объём 50 см³. Чему равна масса?', answer: '135 г', comment: 'm = ρ·V = 2.7 г/см³ · 50 см³ = 135 г.' },
+            { type: 'task', q: 'Объём 0.1 м³, плотность 700 кг/м³. Чему равна масса?', answer: '70 кг', comment: 'm = 700 кг/м³ · 0.1 м³ = 70 кг.' },
+            { type: 'task', q: 'Масса 1.2 кг, плотность 2400 кг/м³. Найдите объём.', answer: '0.0005 м³|500 см³', comment: 'V = 1.2 кг / 2400 кг/м³ = 0.0005 м³ = 500 см³.' },
+            { type: 'task', q: 'Плотность бензина 710 кг/м³, объём 0.02 м³. Чему равна масса?', answer: '14.2 кг', comment: 'm = 710 кг/м³ · 0.02 м³ = 14.2 кг.' },
+            { type: 'task', q: 'Объём 250 см³, масса 225 г. Найдите плотность.', answer: '0.9 г/см³|900 кг/м³', comment: 'ρ = 225 г / 250 см³ = 0.9 г/см³ = 900 кг/м³.' },
+            { type: 'task', q: 'Плотность золота 19300 кг/м³, масса 386 г (0.386 кг). Найдите объём золота.', answer: '0.00002 м³|20 см³', comment: 'V = 0.386 кг / 19300 кг/м³ = 0.00002 м³ = 20 см³.' },
+            { type: 'task', q: 'Масса 600 г, объём 0.00075 м³. Чему равна плотность?', answer: '800 кг/м³|0.8 г/см³', comment: 'ρ = 0.6 кг / 0.00075 м³ = 800 кг/м³.' },
+            { type: 'task', q: 'Плотность сосны 500 кг/м³, объём 0.4 м³. Найдите массу.', answer: '200 кг', comment: 'm = 500 кг/м³ · 0.4 м³ = 200 кг.' },
+            { type: 'task', q: 'Объём 3 л (0.003 м³), плотность 1000 кг/м³. Чему равна масса?', answer: '3 кг', comment: 'm = 1000 кг/м³ · 0.003 м³ = 3 кг.' },
+            { type: 'task', q: 'Масса 75 г, плотность 0.75 г/см³. Найдите объём.', answer: '100 см³', comment: 'V = 75 г / 0.75 г/см³ = 100 см³.' },
+            { type: 'task', q: 'Плотность стекла 2500 кг/м³, объём 0.0004 м³. Найдите массу.', answer: '1 кг', comment: 'm = 2500 кг/м³ · 0.0004 м³ = 1 кг.' },
+            { type: 'task', q: 'Объём 0.6 м³, масса 540 кг. Чему равна плотность?', answer: '900 кг/м³|0.9 г/см³', comment: 'ρ = 540 кг / 0.6 м³ = 900 кг/м³.' },
+
+            // ---------- ДОПОЛНИТЕЛЬНЫЕ ЗАДАЧИ НА ОБЪЁМЫ ----------
+            { type: 'task', q: 'Куб со стороной 2 см. Чему равен его объём? Ответ с единицами.', answer: '8 см³|0.000008 м³', comment: 'V = a³ = 2³ = 8 см³.' },
+            { type: 'task', q: 'Прямоугольный параллелепипед со сторонами 2 см, 3 см, 4 см. Найдите объём.', answer: '24 см³', comment: 'V = a·b·c = 2·3·4 = 24 см³.' },
+            { type: 'task', q: 'Цилиндр радиусом 3 см и высотой 5 см. Найдите объём (π ≈ 3.14). Ответ с единицами.', answer: '141.3 см³', comment: 'V = π·r²·h = 3.14·9·5 = 141.3 см³.' },
+            { type: 'task', q: 'Шар радиусом 3 см. Найдите объём (π ≈ 3.14). Ответ с единицами.', answer: '113.04 см³', comment: 'V = 4/3·π·r³ = 4/3·3.14·27 = 113.04 см³.' },
+            { type: 'task', q: 'Пирамида с площадью основания 10 см² и высотой 6 см. Найдите объём.', answer: '20 см³', comment: 'V = 1/3·S·h = 1/3·10·6 = 20 см³.' },
+            { type: 'task', q: 'Конус радиусом 2 см и высотой 6 см (π ≈ 3.14). Найдите объём.', answer: '25.12 см³', comment: 'V = 1/3·π·r²·h = 1/3·3.14·4·6 = 25.12 см³.' },
+            { type: 'task', q: 'Куб с ребром 5 см, плотность материала 2 г/см³. Найдите массу куба.', answer: '250 г', comment: 'Объём = 5³ = 125 см³, масса = 2·125 = 250 г.' },
+            { type: 'task', q: 'Цилиндр радиусом 2 см, высотой 10 см, плотность жидкости 0.9 г/см³. Найдите массу жидкости в цилиндре (π ≈ 3.14).', answer: '113.04 г', comment: 'V = π·r²·h = 3.14·4·10 = 125.6 см³, масса = 0.9·125.6 = 113.04 г.' },
+            { type: 'task', q: 'Шар радиусом 2 см, плотность 7.8 г/см³. Найдите массу шара (π ≈ 3.14).', answer: '261.3 г', comment: 'V = 4/3·π·8 ≈ 33.49 см³, масса = 7.8·33.49 ≈ 261.3 г.' },
+            { type: 'task', q: 'Прямоугольный параллелепипед 2×3×5 см, плотность 2.7 г/см³. Найдите массу.', answer: '81 г', comment: 'V = 30 см³, масса = 2.7·30 = 81 г.' },
+
+            // ---------- ЗАПОЛНЕНИЕ ПРОПУСКОВ (25) ----------
+            { type: 'fill', q: 'Плотность обозначается греческой буквой ______.', answer: 'ρ', comment: 'Плотность обозначается буквой «ро» (ρ).' },
+            { type: 'fill', q: 'Формула плотности: ρ = ______ / V.', answer: 'm', comment: 'Плотность равна массе, делённой на объём: ρ = m/V.' },
+            { type: 'fill', q: 'Единица плотности в СИ — ______.', answer: 'кг/м³', comment: 'В системе СИ плотность измеряется в килограммах на кубический метр.' },
+            { type: 'fill', q: '1 г/см³ = ______ кг/м³.', answer: '1000', comment: '1 г/см³ = 1000 кг/м³.' },
+            { type: 'fill', q: 'Плотность воды примерно равна ______ кг/м³.', answer: '1000', comment: 'Плотность пресной воды около 1000 кг/м³.' },
+            { type: 'fill', q: 'Если масса тела увеличивается, а объём не меняется, плотность ______.', answer: 'увеличивается', comment: 'Плотность прямо пропорциональна массе при постоянном объёме.' },
+            { type: 'fill', q: 'Для перевода плотности из г/см³ в кг/м³ нужно ______ на 1000.', answer: 'умножить', comment: 'Чтобы перевести г/см³ в кг/м³, умножьте на 1000.' },
+            { type: 'fill', q: 'Плотность льда ______ плотности воды.', answer: 'меньше', comment: 'Лёд имеет плотность 900 кг/м³, что меньше 1000 кг/м³.' },
+            { type: 'fill', q: 'Вещество с большей плотностью тонет в веществе с ______ плотностью.', answer: 'меньшей', comment: 'Тело тонет, если его плотность больше плотности среды.' },
+            { type: 'fill', q: 'Плотность — это ______ величина (скалярная/векторная).', answer: 'скалярная', comment: 'Плотность не имеет направления, это скаляр.' },
+            { type: 'fill', q: 'При нагревании большинство тел ______ (расширяются/сжимаются), плотность при этом уменьшается.', answer: 'расширяются', comment: 'При нагревании объём увеличивается, масса не меняется, плотность уменьшается.' },
+            { type: 'fill', q: 'Массу тела можно найти по формуле m = ______ · V.', answer: 'ρ', comment: 'm = ρ·V.' },
+            { type: 'fill', q: 'Объём тела можно найти по формуле V = ______ / ρ.', answer: 'm', comment: 'V = m/ρ.' },
+            { type: 'fill', q: 'Плотность одного и того же вещества в разных агрегатных состояниях ______.', answer: 'различна', comment: 'Например, плотность льда, воды и пара разная.' },
+            { type: 'fill', q: 'Если объём уменьшить в 2 раза при неизменной массе, плотность ______.', answer: 'увеличится в 2 раза', comment: 'Плотность обратно пропорциональна объёму.' },
+            { type: 'fill', q: 'Для измерения объёма жидкости используют ______.', answer: 'мензурку', comment: 'Мензурка — мерный сосуд для жидкостей.' },
+            { type: 'fill', q: 'Для измерения массы тела используют ______.', answer: 'весы', comment: 'Весы — прибор для измерения массы.' },
+            { type: 'fill', q: 'В системе СИ масса измеряется в ______.', answer: 'кг', comment: 'Основная единица массы — килограмм.' },
+            { type: 'fill', q: 'В системе СИ объём измеряется в ______.', answer: 'м³', comment: 'Основная единица объёма — кубический метр.' },
+            { type: 'fill', q: 'Плотность воздуха меньше плотности воды, поэтому воздушный шарик ______ в воде.', answer: 'всплывает', comment: 'Тело всплывает, если его плотность меньше плотности жидкости.' },
+            { type: 'fill', q: 'Отношение массы к объёму называется ______.', answer: 'плотностью', comment: 'Плотность — это отношение массы к объёму.' },
+            { type: 'fill', q: 'Если плотность тела больше плотности жидкости, тело ______.', answer: 'тонет', comment: 'Тело тонет, если его плотность больше плотности жидкости.' },
+            { type: 'fill', q: 'Если плотность тела меньше плотности жидкости, тело ______.', answer: 'всплывает', comment: 'Тело всплывает, если его плотность меньше плотности жидкости.' },
+            { type: 'fill', q: 'При замерзании воды её объём ______.', answer: 'увеличивается', comment: 'Вода при замерзании расширяется, поэтому лёд легче воды.' },
+            { type: 'fill', q: 'Плотность алюминия 2700 кг/м³, это значит, что 1 м³ алюминия имеет массу ______ кг.', answer: '2700', comment: 'Плотность показывает массу единицы объёма.' },
+
+            // ---------- ОДИНОЧНЫЙ ВЫБОР (25) ----------
+            { type: 'single', q: 'Что такое плотность?', options: ['Масса всего тела', 'Масса единицы объёма', 'Объём единицы массы', 'Вес тела'], answer: 'Масса единицы объёма', comment: 'Плотность — это масса вещества в единице объёма.' },
+            { type: 'single', q: 'Какая единица измерения плотности в СИ?', options: ['г/см³', 'кг/м³', 'т/м³', 'кг/л'], answer: 'кг/м³', comment: 'В СИ плотность измеряется в кг/м³.' },
+            { type: 'single', q: 'Плотность воды 1000 кг/м³. Сколько весит 1 литр воды?', options: ['100 г', '1 кг', '10 кг', '1000 кг'], answer: '1 кг', comment: '1 л = 0.001 м³, масса = 1000 кг/м³ · 0.001 м³ = 1 кг.' },
+            { type: 'single', q: 'Если плотность тела больше плотности жидкости, тело:', options: ['всплывает', 'плавает внутри', 'тонет', 'зависит от формы'], answer: 'тонет', comment: 'Тело тонет, если его плотность больше плотности жидкости.' },
+            { type: 'single', q: 'Плотность меди 8,9 г/см³. Это значит, что 1 см³ меди имеет массу:', options: ['8,9 г', '89 г', '0,89 г', '890 г'], answer: '8,9 г', comment: 'Плотность показывает массу 1 см³ вещества.' },
+            { type: 'single', q: 'Как перевести 2,7 г/см³ в кг/м³?', options: ['27 кг/м³', '270 кг/м³', '2700 кг/м³', '27000 кг/м³'], answer: '2700 кг/м³', comment: 'Умножьте на 1000: 2.7 · 1000 = 2700.' },
+            { type: 'single', q: 'Что произойдёт с плотностью газа при сжатии (уменьшении объёма) при постоянной массе?', options: ['уменьшится', 'увеличится', 'не изменится', 'станет равной нулю'], answer: 'увеличится', comment: 'При уменьшении объёма и неизменной массе плотность растёт.' },
+            { type: 'single', q: 'Какая из формул для расчёта массы?', options: ['m = ρ/V', 'm = V/ρ', 'm = ρ·V', 'm = ρ+V'], answer: 'm = ρ·V', comment: 'Масса равна произведению плотности на объём.' },
+            { type: 'single', q: 'Какая из формул для расчёта объёма?', options: ['V = m/ρ', 'V = ρ/m', 'V = m·ρ', 'V = ρ-m'], answer: 'V = m/ρ', comment: 'Объём равен массе, делённой на плотность.' },
+            { type: 'single', q: 'Вещество с наибольшей плотностью:', options: ['вода', 'ртуть', 'бензин', 'воздух'], answer: 'ртуть', comment: 'Плотность ртути 13600 кг/м³, это больше, чем у воды и бензина.' },
+            { type: 'single', q: 'Что показывает плотность 7800 кг/м³ для железа?', options: ['1 м³ железа имеет массу 7800 кг', '1 кг железа занимает 7800 м³', 'масса всего железа 7800 кг', 'вес 1 м³ железа 7800 Н'], answer: '1 м³ железа имеет массу 7800 кг', comment: 'Плотность — это масса единицы объёма.' },
+            { type: 'single', q: 'Если масса тела 200 г, объём 100 см³, плотность равна:', options: ['0,5 г/см³', '2 г/см³', '20 г/см³', '20000 г/см³'], answer: '2 г/см³', comment: 'ρ = 200 г / 100 см³ = 2 г/см³.' },
+            { type: 'single', q: 'Для измерения плотности жидкости нужно знать:', options: ['только массу', 'только объём', 'массу и объём', 'температуру'], answer: 'массу и объём', comment: 'Плотность вычисляется по формуле ρ = m/V.' },
+            { type: 'single', q: 'При нагревании тела его объём обычно увеличивается, а масса не меняется. Плотность:', options: ['увеличивается', 'уменьшается', 'не изменяется', 'становится равной нулю'], answer: 'уменьшается', comment: 'При росте объёма и неизменной массе плотность уменьшается.' },
+            { type: 'single', q: 'Какой из материалов имеет наименьшую плотность?', options: ['пробка', 'железо', 'алюминий', 'медь'], answer: 'пробка', comment: 'Пробка имеет плотность около 240 кг/м³, что меньше, чем у металлов.' },
+            { type: 'single', q: '1 г/см³ равен:', options: ['1 кг/м³', '10 кг/м³', '100 кг/м³', '1000 кг/м³'], answer: '1000 кг/м³', comment: '1 г/см³ = 1000 кг/м³.' },
+            { type: 'single', q: 'Если два тела имеют одинаковый объём, но разную массу, то плотность больше у того, у которого:', options: ['масса больше', 'масса меньше', 'плотность одинакова', 'зависит от формы'], answer: 'масса больше', comment: 'При равном объёме плотность прямо пропорциональна массе.' },
+            { type: 'single', q: 'Плотность жидкости 800 кг/м³, объём 2 м³. Масса равна:', options: ['400 кг', '1600 кг', '160 кг', '800 кг'], answer: '1600 кг', comment: 'm = 800 кг/м³ · 2 м³ = 1600 кг.' },
+            { type: 'single', q: 'Какое явление объясняется разностью плотностей?', options: ['диффузия', 'плавание тел', 'инерция', 'испарение'], answer: 'плавание тел', comment: 'Плавание тел зависит от соотношения плотностей тела и жидкости.' },
+            { type: 'single', q: 'В каком состоянии вещество обычно имеет наибольшую плотность?', options: ['газообразном', 'жидком', 'твёрдом', 'одинаково'], answer: 'твёрдом', comment: 'В твёрдом состоянии частицы расположены плотнее всего.' },
+            { type: 'single', q: 'Плотность льда 900 кг/м³, воды 1000 кг/м³. Лёд в воде:', options: ['тонет', 'всплывает', 'плавает на любой глубине', 'растворяется'], answer: 'всплывает', comment: 'Плотность льда меньше плотности воды, поэтому лёд всплывает.' },
+            { type: 'single', q: 'Масса тела 0,5 кг, плотность 2500 кг/м³. Объём равен:', options: ['0,0002 м³', '0,002 м³', '0,02 м³', '2 м³'], answer: '0,0002 м³', comment: 'V = 0.5 кг / 2500 кг/м³ = 0.0002 м³.' },
+            { type: 'single', q: 'Если плотность тела равна плотности жидкости, тело:', options: ['всплывает на поверхность', 'тонет', 'плавает внутри жидкости', 'выпрыгивает'], answer: 'плавает внутри жидкости', comment: 'Тело плавает внутри жидкости, если плотности равны.' },
+            { type: 'single', q: 'Какой прибор используется для измерения объёма жидкости?', options: ['весы', 'мензурка', 'линейка', 'термометр'], answer: 'мензурка', comment: 'Мензурка — мерный сосуд для определения объёма жидкости.' },
+            { type: 'single', q: 'Плотность алюминия 2700 кг/м³, а плотность железа 7800 кг/м³. Что тяжелее: 1 м³ алюминия или 1 м³ железа?', options: ['алюминий', 'железо', 'одинаково', 'зависит от температуры'], answer: 'железо', comment: 'Масса 1 м³ железа больше, так как плотность выше.' },
+
+            // ---------- МНОЖЕСТВЕННЫЙ ВЫБОР (25) ----------
+            { type: 'multi', q: 'Какие единицы измерения плотности являются допустимыми?', options: ['кг/м³', 'г/см³', 'м/с', 'кг'], answer: ['кг/м³', 'г/см³'], comment: 'Плотность измеряется в кг/м³ или г/см³.' },
+            { type: 'multi', q: 'Что необходимо знать для вычисления плотности?', options: ['массу', 'объём', 'скорость', 'температуру'], answer: ['массу', 'объём'], comment: 'Плотность вычисляется через массу и объём.' },
+            { type: 'multi', q: 'Какие формулы верны?', options: ['ρ = m/V', 'm = ρ·V', 'V = ρ·m', 'V = m/ρ'], answer: ['ρ = m/V', 'm = ρ·V', 'V = m/ρ'], comment: 'Верны формулы: ρ = m/V, m = ρ·V, V = m/ρ.' },
+            { type: 'multi', q: 'Выберите вещества, плотность которых больше плотности воды (1000 кг/м³):', options: ['пробка (240 кг/м³)', 'железо (7800 кг/м³)', 'медь (8900 кг/м³)', 'сосна (500 кг/м³)'], answer: ['железо (7800 кг/м³)', 'медь (8900 кг/м³)'], comment: 'Железо и медь плотнее воды.' },
+            { type: 'multi', q: 'Какие из перечисленных тел будут плавать в воде (плотность 1000 кг/м³)?', options: ['пробка (240 кг/м³)', 'лёд (900 кг/м³)', 'железо (7800 кг/м³)', 'медь (8900 кг/м³)'], answer: ['пробка (240 кг/м³)', 'лёд (900 кг/м³)'], comment: 'Пробка и лёд имеют плотность меньше воды.' },
+            { type: 'multi', q: 'Какие из следующих утверждений о плотности верны?', options: ['Плотность — скалярная величина', 'Плотность может быть отрицательной', 'Плотность зависит от температуры', 'Плотность одинакова для всех веществ'], answer: ['Плотность — скалярная величина', 'Плотность зависит от температуры'], comment: 'Плотность — скаляр и зависит от температуры.' },
+            { type: 'multi', q: 'В каких единицах можно измерить объём?', options: ['м³', 'л', 'кг', 'см³'], answer: ['м³', 'л', 'см³'], comment: 'Объём измеряется в кубических метрах, литрах, кубических сантиметрах.' },
+            { type: 'multi', q: 'Какие из перечисленных веществ имеют плотность меньше плотности воды?', options: ['пробка', 'керосин', 'ртуть', 'алюминий'], answer: ['пробка', 'керосин'], comment: 'Пробка и керосин легче воды.' },
+            { type: 'multi', q: 'Что нужно сделать, чтобы найти объём тела, зная его массу и плотность?', options: ['разделить массу на плотность', 'умножить массу на плотность', 'использовать формулу V = m/ρ', 'использовать формулу V = ρ/m'], answer: ['разделить массу на плотность', 'использовать формулу V = m/ρ'], comment: 'Объём равен массе, делённой на плотность.' },
+            { type: 'multi', q: 'Какие факторы влияют на плотность вещества?', options: ['температура', 'агрегатное состояние', 'цвет', 'давление (для газов)'], answer: ['температура', 'агрегатное состояние', 'давление (для газов)'], comment: 'Плотность зависит от температуры, агрегатного состояния, для газов — от давления.' },
+            { type: 'multi', q: 'Выберите верные соответствия:', options: ['1 г/см³ = 1000 кг/м³', '1000 кг/м³ = 1 г/см³', '1 кг/м³ = 1000 г/см³', '2 г/см³ = 2000 кг/м³'], answer: ['1 г/см³ = 1000 кг/м³', '1000 кг/м³ = 1 г/см³', '2 г/см³ = 2000 кг/м³'], comment: 'Перевод: умножьте или разделите на 1000.' },
+            { type: 'multi', q: 'Какие из этих тел тонут в воде?', options: ['железный гвоздь', 'пробка', 'кусок меди', 'деревянный брусок'], answer: ['железный гвоздь', 'кусок меди'], comment: 'Железо и медь плотнее воды.' },
+            { type: 'multi', q: 'Что характеризует плотность?', options: ['массу единицы объёма', 'инертность тела', 'распределение массы по объёму', 'вес тела'], answer: ['массу единицы объёма', 'распределение массы по объёму'], comment: 'Плотность показывает, как масса распределена по объёму.' },
+            { type: 'multi', q: 'Какие приборы необходимы для определения плотности твёрдого тела неправильной формы?', options: ['весы', 'мензурка с водой', 'линейка', 'термометр'], answer: ['весы', 'мензурка с водой'], comment: 'Массу измеряют весами, объём — мензуркой (метод погружения).' },
+            { type: 'multi', q: 'Какие утверждения о плавании тел верны?', options: ['Тело плавает, если его плотность равна плотности жидкости', 'Тело тонет, если его плотность больше плотности жидкости', 'Тело всплывает, если его плотность меньше плотности жидкости', 'Плавание не зависит от плотности'], answer: ['Тело плавает, если его плотность равна плотности жидкости', 'Тело тонет, если его плотность больше плотности жидкости', 'Тело всплывает, если его плотность меньше плотности жидкости'], comment: 'Все три условия верны.' },
+            { type: 'multi', q: 'Какие из перечисленных веществ в твёрдом состоянии имеют плотность больше 1000 кг/м³?', options: ['алюминий (2700)', 'лёд (900)', 'железо (7800)', 'сосна (500)'], answer: ['алюминий (2700)', 'железо (7800)'], comment: 'Алюминий и железо плотнее воды.' },
+            { type: 'multi', q: 'Что происходит с плотностью большинства веществ при понижении температуры (до определённого предела)?', options: ['увеличивается', 'уменьшается', 'не изменяется', 'объём уменьшается, плотность растёт'], answer: ['увеличивается', 'объём уменьшается, плотность растёт'], comment: 'При охлаждении объём уменьшается, плотность увеличивается.' },
+            { type: 'multi', q: 'Какие единицы измерения массы вы знаете?', options: ['кг', 'г', 'м³', 'т'], answer: ['кг', 'г', 'т'], comment: 'Масса измеряется в килограммах, граммах, тоннах.' },
+            { type: 'multi', q: 'Какие из следующих веществ легче воды?', options: ['бензин (710)', 'керосин (800)', 'ртуть (13600)', 'вода (1000)'], answer: ['бензин (710)', 'керосин (800)'], comment: 'Бензин и керосин имеют плотность меньше 1000 кг/м³.' },
+            { type: 'multi', q: 'Какие из следующих утверждений о плотности газов верны?', options: ['Газы имеют меньшую плотность, чем жидкости', 'Плотность газа можно изменить сжатием', 'Плотность газа не зависит от давления', 'Газы всегда имеют плотность больше 1000 кг/м³'], answer: ['Газы имеют меньшую плотность, чем жидкости', 'Плотность газа можно изменить сжатием'], comment: 'Газы менее плотные, и их плотность зависит от давления.' },
+            { type: 'multi', q: 'В каких случаях тело будет плавать на поверхности жидкости?', options: ['плотность тела меньше плотности жидкости', 'плотность тела больше плотности жидкости', 'плотность тела равна плотности жидкости', 'тело вытесняет жидкость массой, равной массе тела'], answer: ['плотность тела меньше плотности жидкости', 'тело вытесняет жидкость массой, равной массе тела'], comment: 'Плавание на поверхности: плотность тела меньше плотности жидкости, также действует выталкивающая сила.' },
+            { type: 'multi', q: 'Какие из перечисленных материалов имеют плотность меньше 1000 кг/м³?', options: ['пробка', 'парафин (900)', 'лёд (900)', 'кирпич (1800)'], answer: ['пробка', 'парафин (900)', 'лёд (900)'], comment: 'Пробка, парафин и лёд легче воды.' },
+            { type: 'multi', q: 'Что из перечисленного является единицей измерения плотности?', options: ['кг/м³', 'г/см³', 'м³/кг', 'кг/л'], answer: ['кг/м³', 'г/см³', 'кг/л'], comment: 'Плотность может измеряться в кг/м³, г/см³, кг/л.' },
+        ];
+
+        // ==================== ЛОГИКА ТЕСТА ====================
+        let currentQuestions = [];
+        let userAnswers = [];
+        let timerInterval = null;
+        let timeLeft = 20 * 60;
+        let quizActive = false;
+
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function generateQuiz() {
+            const tasks = shuffleArray(questionBank.filter(q => q.type === 'task'));
+            const fills = shuffleArray(questionBank.filter(q => q.type === 'fill'));
+            const singles = shuffleArray(questionBank.filter(q => q.type === 'single'));
+            const multis = shuffleArray(questionBank.filter(q => q.type === 'multi'));
+
+            const selected = [
+                ...tasks.slice(0, 5),
+                ...fills.slice(0, 5),
+                ...singles.slice(0, 5),
+                ...multis.slice(0, 5)
+            ];
+
+            const remaining = [
+                ...tasks.slice(5),
+                ...fills.slice(5),
+                ...singles.slice(5),
+                ...multis.slice(5)
+            ];
+            const extra = shuffleArray(remaining).slice(0, 5);
+
+            return shuffleArray([...selected, ...extra]);
+        }
+
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        function updateTimerDisplay() {
+            const timerEl = document.getElementById('timer');
+            timerEl.textContent = formatTime(timeLeft);
+            if (timeLeft <= 60) {
+                timerEl.classList.add('warning');
+            } else {
+                timerEl.classList.remove('warning');
+            }
+        }
+
+        function startTimer() {
+            updateTimerDisplay();
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    finishQuiz();
+                }
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        function checkTextAnswer(userInput, correctAnswers) {
+            const normalizedInput = normalizeAnswer(userInput);
+            if (/^[\d.,\s-]+$/.test(normalizedInput)) {
+                return { correct: false, message: 'Укажите единицы измерения.' };
+            }
+            const answers = correctAnswers.split('|').map(a => normalizeAnswer(a));
+            return { correct: answers.includes(normalizedInput), message: '' };
+        }
+
+        function normalizeAnswer(str) {
+            return str.toLowerCase().replace(/\s+/g, '').replace(',', '.');
+        }
+
+        function renderQuestions() {
+            const container = document.getElementById('questions-container');
+            container.innerHTML = '';
+            currentQuestions.forEach((question, index) => {
+                const block = document.createElement('div');
+                block.className = 'question-block';
+                block.id = `question-${index}`;
+                block.innerHTML = `
+                    <div class="question-text">${index + 1}. ${question.q}</div>
+                    <div class="options-group" id="options-${index}"></div>
+                    <div class="feedback" id="feedback-${index}"></div>
+                    <button class="check-btn" id="check-btn-${index}" data-index="${index}">Проверить ответ</button>
+                `;
+                container.appendChild(block);
+
+                const optionsContainer = document.getElementById(`options-${index}`);
+                if (question.type === 'task' || question.type === 'fill') {
+                    const input = document.createElement('input');
+                    input.type = 'text';
+                    input.className = 'text-input';
+                    input.id = `input-${index}`;
+                    input.placeholder = question.type === 'task' ? 'Введите ответ с единицами' : 'Введите ответ';
+                    optionsContainer.appendChild(input);
+                } else if (question.type === 'single') {
+                    question.options.forEach((opt, optIndex) => {
+                        const div = document.createElement('div');
+                        div.className = 'option-item';
+                        div.innerHTML = `
+                            <input type="radio" name="single-${index}" id="single-${index}-${optIndex}" value="${opt}">
+                            <label for="single-${index}-${optIndex}">${opt}</label>
+                        `;
+                        optionsContainer.appendChild(div);
+                    });
+                } else if (question.type === 'multi') {
+                    question.options.forEach((opt, optIndex) => {
+                        const div = document.createElement('div');
+                        div.className = 'option-item';
+                        div.innerHTML = `
+                            <input type="checkbox" name="multi-${index}" id="multi-${index}-${optIndex}" value="${opt}">
+                            <label for="multi-${index}-${optIndex}">${opt}</label>
+                        `;
+                        optionsContainer.appendChild(div);
+                    });
+                }
+
+                const checkBtn = document.getElementById(`check-btn-${index}`);
+                checkBtn.addEventListener('click', () => checkAnswer(index));
+            });
+        }
+
+        function checkAnswer(index) {
+            if (!quizActive) return;
+            const question = currentQuestions[index];
+            const feedbackEl = document.getElementById(`feedback-${index}`);
+            const block = document.getElementById(`question-${index}`);
+            const btn = document.getElementById(`check-btn-${index}`);
+
+            if (btn.disabled) return;
+
+            let isCorrect = false;
+            let commentText = question.comment;
+
+            if (question.type === 'task' || question.type === 'fill') {
+                const userInput = document.getElementById(`input-${index}`).value.trim();
+                if (userInput === '') {
+                    feedbackEl.textContent = 'Введите ответ.';
+                    feedbackEl.className = 'feedback wrong';
+                    return;
+                }
+                const result = checkTextAnswer(userInput, question.answer);
+                isCorrect = result.correct;
+                if (!result.correct && result.message) {
+                    commentText = result.message + ' ' + question.comment;
+                }
+                document.getElementById(`input-${index}`).disabled = true;
+            } else if (question.type === 'single') {
+                const selected = document.querySelector(`input[name="single-${index}"]:checked`);
+                if (!selected) {
+                    feedbackEl.textContent = 'Выберите вариант ответа.';
+                    feedbackEl.className = 'feedback wrong';
+                    return;
+                }
+                isCorrect = selected.value === question.answer;
+                document.querySelectorAll(`input[name="single-${index}"]`).forEach(el => el.disabled = true);
+            } else if (question.type === 'multi') {
+                const selectedCheckboxes = document.querySelectorAll(`input[name="multi-${index}"]:checked`);
+                if (selectedCheckboxes.length === 0) {
+                    feedbackEl.textContent = 'Выберите хотя бы один вариант.';
+                    feedbackEl.className = 'feedback wrong';
+                    return;
+                }
+                const selectedValues = Array.from(selectedCheckboxes).map(el => el.value).sort();
+                const correctValues = [...question.answer].sort();
+                isCorrect = JSON.stringify(selectedValues) === JSON.stringify(correctValues);
+                document.querySelectorAll(`input[name="multi-${index}"]`).forEach(el => el.disabled = true);
+            }
+
+            userAnswers[index] = isCorrect ? 'correct' : 'wrong';
+
+            feedbackEl.className = `feedback ${isCorrect ? 'correct' : 'wrong'}`;
+            feedbackEl.innerHTML = `${isCorrect ? 'Верно' : 'Неверно'}<div class="comment">${commentText}</div>`;
+
+            block.classList.add(isCorrect ? 'answered-correct' : 'answered-wrong');
+            btn.disabled = true;
+        }
+
+        function finishQuiz() {
+            if (!quizActive) return;
+            quizActive = false;
+            stopTimer();
+
+            let correctCount = 0;
+            const typeStats = { task: { total: 0, wrong: 0 }, fill: { total: 0, wrong: 0 }, single: { total: 0, wrong: 0 }, multi: { total: 0, wrong: 0 } };
+
+            currentQuestions.forEach((question, index) => {
+                typeStats[question.type].total++;
+                if (userAnswers[index] === 'correct') {
+                    correctCount++;
+                } else {
+                    typeStats[question.type].wrong++;
+                }
+            });
+
+            let grade, gradeClass, recommendation;
+            if (correctCount >= 20) {
+                grade = '5 (Отлично)';
+                gradeClass = 'grade-5';
+                recommendation = 'Отличный результат! Вы хорошо усвоили тему «Плотность вещества».';
+            } else if (correctCount >= 15) {
+                grade = '4 (Хорошо)';
+                gradeClass = 'grade-4';
+                recommendation = 'Хороший результат! Обратите внимание на допущенные ошибки.';
+            } else if (correctCount >= 10) {
+                grade = '3 (Удовлетворительно)';
+                gradeClass = 'grade-3';
+                recommendation = 'Удовлетворительно. Рекомендуется повторить основные формулы и определения.';
+            } else {
+                grade = '2 (Неудовлетворительно)';
+                gradeClass = 'grade-2';
+                recommendation = 'К сожалению, результат неудовлетворительный. Необходимо повторить весь раздел «Плотность вещества».';
+            }
+
+            if (typeStats.task.wrong > 2) {
+                recommendation += ' Повторите расчётные формулы: ρ = m/V, m = ρ·V, V = m/ρ. Обратите внимание на единицы измерения и формулы объёмов геометрических тел.';
+            }
+            if (typeStats.fill.wrong > 2) {
+                recommendation += ' Повторите определения и основные понятия.';
+            }
+            if (typeStats.single.wrong + typeStats.multi.wrong > 5) {
+                recommendation += ' Обратите внимание на свойства веществ и их плотности.';
+            }
+
+            const resultsContainer = document.getElementById('results-container');
+            const resultDetails = document.getElementById('result-details');
+            resultDetails.innerHTML = `
+                <div class="result-score">Правильных ответов: ${correctCount} из ${currentQuestions.length}</div>
+                <div class="result-grade ${gradeClass}">Оценка: ${grade}</div>
+                <div class="result-recommendation">${recommendation}</div>
+            `;
+            resultsContainer.style.display = 'block';
+            document.getElementById('quiz-container').style.display = 'none';
+        }
+
+        function restartQuiz() {
+            stopTimer();
+            timeLeft = 20 * 60;
+            quizActive = false;
+            userAnswers = [];
+            currentQuestions = [];
+
+            document.getElementById('results-container').style.display = 'none';
+            document.getElementById('quiz-container').style.display = 'none';
+            document.getElementById('questions-container').innerHTML = '';
+
+            document.querySelector('.center-text').style.display = 'block';
+        }
+
+        document.getElementById('start-btn').addEventListener('click', () => {
+            const fullname = document.getElementById('fullname').value.trim();
+            const group = document.getElementById('group').value.trim();
+            const errorEl = document.getElementById('info-error');
+
+            if (fullname === '' || group === '') {
+                errorEl.textContent = 'Пожалуйста, заполните ФИО и № группы.';
+                return;
+            }
+            errorEl.textContent = '';
+
+            currentQuestions = generateQuiz();
+            userAnswers = new Array(currentQuestions.length).fill(null);
+
+            timeLeft = 20 * 60;
+            updateTimerDisplay();
+            const timerEl = document.getElementById('timer');
+            timerEl.classList.remove('warning');
+
+            document.getElementById('quiz-container').style.display = 'block';
+            document.querySelector('.center-text').style.display = 'none';
+            document.getElementById('results-container').style.display = 'none';
+
+            renderQuestions();
+            quizActive = true;
+            startTimer();
+        });
+
+        document.getElementById('finish-btn').addEventListener('click', () => {
+            finishQuiz();
+        });
+
+        document.getElementById('restart-btn').addEventListener('click', () => {
+            restartQuiz();
+        });
+
+        document.getElementById('quiz-container').style.display = 'none';
+        document.getElementById('results-container').style.display = 'none';
+    </script>
+</body>
+</html>
